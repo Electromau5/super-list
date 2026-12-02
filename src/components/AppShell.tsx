@@ -8,7 +8,7 @@ import type { List } from '@/types'
 import { TypeIcon } from './TypeIcon'
 import { ListFormModal } from './ListFormModal'
 
-// MDS sidebar: dark navy, logo inside the sidebar, flat nav (no nesting), 4px item spacing,
+// MDS sidebar: dark red, logo inside the sidebar, flat nav (no nesting), 4px item spacing,
 // leading icon on every item. Below `lg` it becomes an off-canvas drawer.
 function NavItem({ href, active, children }: { href: string; active: boolean; children: ReactNode }) {
   return (
@@ -41,7 +41,7 @@ export function AppShell({ lists, children }: { lists: List[]; children: ReactNo
   return (
     <div className="min-h-screen lg:flex">
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-2 bg-mds-navy px-2 text-white lg:hidden">
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-2 bg-mds-side px-2 text-white lg:hidden">
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -60,7 +60,7 @@ export function AppShell({ lists, children }: { lists: List[]; children: ReactNo
 
       <aside
         aria-label="Lists"
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col bg-mds-navy transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:max-w-none lg:translate-x-0 lg:shrink-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col bg-mds-side transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:max-w-none lg:translate-x-0 lg:shrink-0 ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -100,7 +100,7 @@ export function AppShell({ lists, children }: { lists: List[]; children: ReactNo
           <button
             type="button"
             onClick={() => setCreating(true)}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-mds-navy hover:bg-white/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-mds-side hover:bg-white/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             <Plus aria-hidden className="h-4 w-4" /> New list
           </button>

@@ -38,6 +38,6 @@ routes and UI don't change. The data model is described in the file's header com
 
 - There is **no login**: anyone who can reach the deployed URL can see and edit the lists. Add auth
   (prompt-repo has a reference implementation) before sharing the URL publicly.
-- Design: MDS rules from the `mds-*` skills are applied in code: navy primary `#1B2D4F`,
+- Design: MDS rules from the `mds-*` skills are applied in code: navy primary buttons `#1B2D4F`, deep-red sidebar `#991B1B`,
   outlined text fields and dropdowns, 16px cards with the standard shadow, flat icon sidebar with the logo inside it.
   Static cards have no border; interactive cards do.
