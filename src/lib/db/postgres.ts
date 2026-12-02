@@ -13,34 +13,43 @@ function getSQL() {
 }
 
 // Tables are created on first use, so there is no separate migration step.
+//
+// Several serverless instances can start at once and all try to create the tables. A bare
+// CREATE TABLE IF NOT EXISTS is not safe against that: Postgres fails the losers with
+// "duplicate key ... pg_type_typname_nsp_index". Running the DDL in one transaction behind an
+// advisory lock makes concurrent creators queue up, and the later ones then see the tables exist.
+const SCHEMA_LOCK_ID = 727274
 let schemaReady: Promise<void> | null = null
 
 function ensureSchema(): Promise<void> {
   if (!schemaReady) {
     schemaReady = (async () => {
       const sql = getSQL()
-      await sql`
-        CREATE TABLE IF NOT EXISTS lists (
-          id TEXT PRIMARY KEY,
-          name VARCHAR(80) NOT NULL,
-          type VARCHAR(20) NOT NULL DEFAULT 'other',
-          created_at TIMESTAMPTZ DEFAULT NOW(),
-          updated_at TIMESTAMPTZ DEFAULT NOW()
-        )
-      `
-      await sql`
-        CREATE TABLE IF NOT EXISTS items (
-          id TEXT PRIMARY KEY,
-          list_id TEXT NOT NULL REFERENCES lists(id) ON DELETE CASCADE,
-          text VARCHAR(300) NOT NULL,
-          note TEXT NOT NULL DEFAULT '',
-          checked BOOLEAN NOT NULL DEFAULT FALSE,
-          position INTEGER NOT NULL DEFAULT 0,
-          created_at TIMESTAMPTZ DEFAULT NOW(),
-          updated_at TIMESTAMPTZ DEFAULT NOW()
-        )
-      `
-      await sql`CREATE INDEX IF NOT EXISTS items_list_id_idx ON items(list_id)`
+      await sql.transaction((txn) => [
+        txn`SELECT pg_advisory_xact_lock(${SCHEMA_LOCK_ID})`,
+        txn`
+          CREATE TABLE IF NOT EXISTS lists (
+            id TEXT PRIMARY KEY,
+            name VARCHAR(80) NOT NULL,
+            type VARCHAR(20) NOT NULL DEFAULT 'other',
+            created_at TIMESTAMPTZ DEFAULT NOW(),
+            updated_at TIMESTAMPTZ DEFAULT NOW()
+          )
+        `,
+        txn`
+          CREATE TABLE IF NOT EXISTS items (
+            id TEXT PRIMARY KEY,
+            list_id TEXT NOT NULL REFERENCES lists(id) ON DELETE CASCADE,
+            text VARCHAR(300) NOT NULL,
+            note TEXT NOT NULL DEFAULT '',
+            checked BOOLEAN NOT NULL DEFAULT FALSE,
+            position INTEGER NOT NULL DEFAULT 0,
+            created_at TIMESTAMPTZ DEFAULT NOW(),
+            updated_at TIMESTAMPTZ DEFAULT NOW()
+          )
+        `,
+        txn`CREATE INDEX IF NOT EXISTS items_list_id_idx ON items(list_id)`,
+      ])
     })().catch((err) => {
       schemaReady = null
       throw err
