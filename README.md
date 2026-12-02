@@ -10,7 +10,7 @@ Same as prompt-repo.
 - **Framework**: Next.js 15 (App Router)
 - **Frontend**: React 19, TypeScript
 - **Styling**: Tailwind CSS 3.4, with Modular Design System (MDS) tokens in `tailwind.config.js`
-- **Database**: none yet. Lists are held in server memory (see below). Planned: Neon Postgres, same as prompt-repo
+- **Database**: PostgreSQL (Neon serverless) in production; in-memory store for local development
 - **Icons**: Lucide React
 - **Tests**: Vitest
 - **Hosting**: Vercel
@@ -29,10 +29,16 @@ npm run build      # production build
 
 ## Data storage
 
-There is no database yet. `src/lib/db/index.ts` is an in-memory store, so **data is lost when the server
-restarts** (and is not reliable on Vercel, where each serverless instance has its own memory).
-When you add a database, replace the function bodies in that one file and keep the signatures; the API
-routes and UI don't change. The data model is described in the file's header comment.
+`src/lib/db/index.ts` picks the store:
+
+| Environment | Store | Setup |
+|---|---|---|
+| `npm run dev`, tests | In-memory (`memory.ts`). **Data is lost when the server restarts.** | None |
+| Production build (Vercel, `npm start`) | Neon Postgres (`postgres.ts`) | `DATABASE_URL` (set by the Vercel Neon integration) |
+
+A production build without `DATABASE_URL` fails with an error instead of silently using memory.
+Tables (`lists`, `items`) are created automatically on first request; there is no migration step.
+Both stores implement the `Db` interface in `types.ts`, so the API routes and UI don't know which is in use.
 
 ## Notes
 

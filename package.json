@@ -14,6 +14,7 @@
     "test:run": "vitest run"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "lucide-react": "^1.86.0",
     "next": "^15.5.29",
     "react": "^19.3.1",

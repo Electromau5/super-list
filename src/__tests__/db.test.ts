@@ -1,16 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import {
-  clearChecked,
-  createItem,
-  createList,
-  deleteItem,
-  deleteList,
-  getItems,
-  getList,
-  getLists,
-  updateItem,
-  updateList,
-} from '@/lib/db'
+import { memoryDb } from '@/lib/db/memory'
+
+const { clearChecked, createItem, createList, deleteItem, deleteList, getItems, getList, getLists, updateItem, updateList } = memoryDb
 
 beforeEach(async () => {
   for (const list of await getLists()) await deleteList(list.id)
